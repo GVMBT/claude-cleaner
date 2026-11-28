@@ -10,7 +10,7 @@ Write-Host "Starting Claude local environment cleanup (Windows)..." -ForegroundC
 # 1. Stop Claude Desktop and CLI processes
 Write-Host "[1/7] Stopping running Claude processes..." -ForegroundColor Cyan
 Get-Process -Name "claude*", "Claude*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "claude|anthropic" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "@anthropic-ai[\\/]claude-code" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep -Seconds 1
 
 # 2. Uninstall Windows MSIX package (Claude Desktop)
@@ -20,9 +20,10 @@ Get-AppxPackage -Name "*Claude*" -ErrorAction SilentlyContinue | Where-Object { 
 # 3. Remove npm CLI packages, binaries, shims and native install
 Write-Host "[3/7] Removing Claude CLI binaries and npm shims..." -ForegroundColor Cyan
 npm uninstall -g @anthropic-ai/claude-code 2>$null
-Remove-Item -Path "$env:APPDATA\npm\claude*" -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:APPDATA\npm\claude", "$env:APPDATA\npm\claude.cmd", "$env:APPDATA\npm\claude.ps1" -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:APPDATA\npm\node_modules\@anthropic-ai" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:LOCALAPPDATA\Programs\Claude" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:LOCALAPPDATA\AnthropicClaude" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:USERPROFILE\.local\bin\claude.exe" -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:USERPROFILE\.local\share\claude" -Recurse -Force -ErrorAction SilentlyContinue
 
@@ -65,7 +66,8 @@ Remove-Item -Path "$env:USERPROFILE\.vscode-oss\extensions\anthropic.claude-code
 
 # Delete Windows Credential Manager entries (locale-independent for English & Russian Windows)
 cmdkey /list | Select-String -Pattern "(Target|Цель):\s*(.*)" | ForEach-Object {
-    $target = ($_.Line -split ":\s*")[1].Trim()
+    # Group 2 keeps the full target name: it contains colons itself (LegacyGeneric:target=...)
+    $target = $_.Matches[0].Groups[2].Value.Trim()
     if ($target -match "claude|anthropic") {
         cmdkey /delete:$target
     }

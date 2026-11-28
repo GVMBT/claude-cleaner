@@ -1,4 +1,4 @@
-# Claude Cleaner (macOS & Windows)
+# Claude Cleaner (macOS, Linux & Windows)
 
 Utility scripts for **resetting and removing local application data, credentials, and caches** for:
 - **Claude Code** (CLI)
@@ -17,14 +17,14 @@ Developed by **PVNDORA AI & VPN Services** (https://t.me/pvndora_vpn_bot).
 ### 🍏 macOS / Linux (Terminal)
 Open Terminal and run:
 ```bash
-curl -fsSL https://raw.githubusercontent.com/GVMBT/claude-cleaner/v1.1.0/clean-claude.sh | bash
+curl -fsSL https://raw.githubusercontent.com/GVMBT/claude-cleaner/v1.1.1/clean-claude.sh | bash
 ```
 *(or via `main` branch: `curl -fsSL https://raw.githubusercontent.com/GVMBT/claude-cleaner/main/clean-claude.sh | bash`)*
 
 ### 🪟 Windows (PowerShell)
-Open PowerShell (as Administrator or regular user) and run:
+Open PowerShell **as your regular user** (Administrator is not needed: an elevated window under a different admin account would clean that account's profile instead of yours) and run:
 ```powershell
-irm https://raw.githubusercontent.com/GVMBT/claude-cleaner/v1.1.0/clean-claude.ps1 | iex
+irm https://raw.githubusercontent.com/GVMBT/claude-cleaner/v1.1.1/clean-claude.ps1 | iex
 ```
 *(or via `main` branch: `irm https://raw.githubusercontent.com/GVMBT/claude-cleaner/main/clean-claude.ps1 | iex`)*
 

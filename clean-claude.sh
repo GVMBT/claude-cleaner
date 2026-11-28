@@ -66,15 +66,25 @@ main() {
 
     # 5. Remove browser NativeMessagingHosts manifests
     echo "[5/7] Removing browser NativeMessagingHosts bindings..."
-    for browser in "Google/Chrome" "Microsoft Edge" "BraveSoftware/Brave-Browser" "Chromium"; do
-        rm -f "$HOME/Library/Application Support/$browser/NativeMessagingHosts/com.anthropic.claude_code_browser_extension.json" 2>/dev/null || true
-        rm -f "$HOME/Library/Application Support/$browser/NativeMessagingHosts/com.anthropic.claude_browser_extension.json" 2>/dev/null || true
+    # macOS (~/Library/Application Support/...) and Linux (~/.config/...) profile roots
+    for dir in \
+        "$HOME/Library/Application Support/Google/Chrome" \
+        "$HOME/Library/Application Support/Microsoft Edge" \
+        "$HOME/Library/Application Support/BraveSoftware/Brave-Browser" \
+        "$HOME/Library/Application Support/Chromium" \
+        "$HOME/.config/google-chrome" \
+        "$HOME/.config/microsoft-edge" \
+        "$HOME/.config/BraveSoftware/Brave-Browser" \
+        "$HOME/.config/chromium"; do
+        rm -f "$dir/NativeMessagingHosts/com.anthropic.claude_code_browser_extension.json" 2>/dev/null || true
+        rm -f "$dir/NativeMessagingHosts/com.anthropic.claude_browser_extension.json" 2>/dev/null || true
     done
 
     # 6. Clear Claude IDE extensions and globalStorage (VS Code, Cursor, Windsurf, VSCodium)
     echo "[6/7] Purging Claude extension storage from editors..."
     for editor in "Code" "Code - Insiders" "Cursor" "Windsurf" "VSCodium"; do
         rm -rf "$HOME/Library/Application Support/$editor/User/globalStorage/anthropic.claude-code"
+        rm -rf "$HOME/.config/$editor/User/globalStorage/anthropic.claude-code"
     done
     rm -rf "$HOME/.vscode/extensions/anthropic.claude-code"* 2>/dev/null || true
     rm -rf "$HOME/.vscode-insiders/extensions/anthropic.claude-code"* 2>/dev/null || true
