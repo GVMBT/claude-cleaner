@@ -1,7 +1,8 @@
-# =========================================================
+﻿# =========================================================
 # Claude Local Cleanup Script (Windows PowerShell)
-# Cleans local app data, CLI tokens, caches, and IDE extensions
-# PVNDORA Services: https://t.me/pvndora_vpn_bot
+# Resets local application data, caches, credentials and extensions
+# Repository: https://github.com/GVMBT/claude-cleaner
+# NOTE: Run this script in a separate PowerShell window!
 # =========================================================
 
 Write-Host "Starting Claude local environment cleanup (Windows)..." -ForegroundColor Yellow
@@ -9,18 +10,21 @@ Write-Host "Starting Claude local environment cleanup (Windows)..." -ForegroundC
 # 1. Stop Claude Desktop and CLI processes
 Write-Host "[1/7] Stopping running Claude processes..." -ForegroundColor Cyan
 Get-Process -Name "claude*", "Claude*" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Get-Process -Name "node" -ErrorAction SilentlyContinue | Where-Object { $_.Path -match "claude|anthropic" } | Stop-Process -Force -ErrorAction SilentlyContinue
+Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match "claude|anthropic" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+Start-Sleep -Seconds 1
 
 # 2. Uninstall Windows MSIX package (Claude Desktop)
 Write-Host "[2/7] Removing Windows MSIX app packages..." -ForegroundColor Cyan
-Get-AppxPackage -Name "*Claude*" -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
+Get-AppxPackage -Name "*Claude*" -ErrorAction SilentlyContinue | Where-Object { $_.Publisher -match "Anthropic" } | Remove-AppxPackage -ErrorAction SilentlyContinue
 
-# 3. Remove npm CLI packages, binaries and shims
+# 3. Remove npm CLI packages, binaries, shims and native install
 Write-Host "[3/7] Removing Claude CLI binaries and npm shims..." -ForegroundColor Cyan
 npm uninstall -g @anthropic-ai/claude-code 2>$null
 Remove-Item -Path "$env:APPDATA\npm\claude*" -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:APPDATA\npm\node_modules\@anthropic-ai" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:LOCALAPPDATA\Programs\Claude" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:USERPROFILE\.local\bin\claude.exe" -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:USERPROFILE\.local\share\claude" -Recurse -Force -ErrorAction SilentlyContinue
 
 # 4. Wipe Claude Code configs, credentials, and temporary caches
 Write-Host "[4/7] Purging Claude Code sessions, credentials and temporary caches..." -ForegroundColor Cyan
@@ -29,9 +33,6 @@ Remove-Item -Path "$env:USERPROFILE\.claude.json*" -Force -ErrorAction SilentlyC
 Remove-Item -Path "$env:LOCALAPPDATA\claude-cli-nodejs" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:TEMP\claude*" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:TEMP\anthropic*" -Recurse -Force -ErrorAction SilentlyContinue
-if (Test-Path "D:\Temp\claude") {
-    Remove-Item -Path "D:\Temp\claude" -Recurse -Force -ErrorAction SilentlyContinue
-}
 
 # 5. Wipe Claude Desktop app data & Native Messaging bridge directory
 Write-Host "[5/7] Purging Claude Desktop data (vm_bundles) & Claude Code app data..." -ForegroundColor Cyan
@@ -60,10 +61,11 @@ Remove-Item -Path "$env:USERPROFILE\.vscode\extensions\anthropic.claude-code*" -
 Remove-Item -Path "$env:USERPROFILE\.vscode-insiders\extensions\anthropic.claude-code*" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:USERPROFILE\.cursor\extensions\anthropic.claude-code*" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item -Path "$env:USERPROFILE\.windsurf\extensions\anthropic.claude-code*" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -Path "$env:USERPROFILE\.vscode-oss\extensions\anthropic.claude-code*" -Recurse -Force -ErrorAction SilentlyContinue
 
-# Delete Windows Credential Manager entries
-cmdkey /list | Select-String "Target:" | ForEach-Object {
-    $target = ($_ -split "Target:\s*")[1].Trim()
+# Delete Windows Credential Manager entries (locale-independent for English & Russian Windows)
+cmdkey /list | Select-String -Pattern "(Target|Цель):\s*(.*)" | ForEach-Object {
+    $target = ($_.Line -split ":\s*")[1].Trim()
     if ($target -match "claude|anthropic") {
         cmdkey /delete:$target
     }
@@ -76,8 +78,17 @@ if (Test-Path "$env:USERPROFILE\.claude") {
     Write-Host "[-] Warning: $env:USERPROFILE\.claude is still present." -ForegroundColor Yellow
     $clean = $false
 }
+if (Test-Path "$env:APPDATA\Claude") {
+    Write-Host "[-] Warning: $env:APPDATA\Claude is still present." -ForegroundColor Yellow
+    $clean = $false
+}
+if (Test-Path "$env:APPDATA\npm\node_modules\@anthropic-ai") {
+    Write-Host "[-] Warning: npm global package @anthropic-ai is still present." -ForegroundColor Yellow
+    $clean = $false
+}
+
 if ($clean) {
-    Write-Host "✓ Clean complete! Local Claude files, credentials, and caches have been removed." -ForegroundColor Green
+    Write-Host "[+] Clean complete! Local Claude files, credentials, and caches have been removed." -ForegroundColor Green
 } else {
     Write-Host "[!] Cleanup finished with warnings. Please check the items above." -ForegroundColor Yellow
-}
+}
