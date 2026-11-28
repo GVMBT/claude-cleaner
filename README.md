@@ -1,10 +1,10 @@
-﻿# Claude Cleaner (Windows & macOS)
+# Claude Cleaner (macOS & Windows)
 
-Utility scripts for **hard resetting and wiping all local authentication, session caches, and antifraud fingerprint tokens** for:
-- **Claude Code** (Anthropic CLI)
-- **Claude Desktop** (MSIX / DMG / Electron App)
-- **Browser NativeMessagingHosts** (Chrome, Edge, Brave, Chromium)
-- **IDE Extensions** (VS Code, VS Code Insiders, Cursor, Windsurf, VSCodium)
+Utility scripts for **resetting and removing local application data, credentials, and caches** for:
+- **Claude Code** (CLI)
+- **Claude Desktop** (macOS .app / Windows MSIX / Electron)
+- **Browser NativeMessagingHosts bindings** (Chrome, Edge, Brave, Chromium)
+- **Official Claude extensions in IDEs** (VS Code, Cursor, Windsurf, VSCodium)
 
 Developed by **PVNDORA AI & VPN Services** (https://t.me/pvndora_vpn_bot).
 
@@ -12,28 +12,32 @@ Developed by **PVNDORA AI & VPN Services** (https://t.me/pvndora_vpn_bot).
 
 ## 🚀 Quick Execution (Single-Command Run)
 
-### 🪟 Windows (PowerShell)
-Run PowerShell as Administrator or regular user and execute:
-`powershell
-irm https://raw.githubusercontent.com/GVMBT/claude-cleaner/main/clean-claude.ps1 | iex
-`
-
-### 🍏 macOS / Linux (Terminal)
+### 🍏 macOS (Terminal)
 Open Terminal and run:
-`ash
+```bash
 curl -fsSL https://raw.githubusercontent.com/GVMBT/claude-cleaner/main/clean-claude.sh | bash
-`
+```
+
+### 🪟 Windows (PowerShell)
+Open PowerShell and run:
+```powershell
+irm https://raw.githubusercontent.com/GVMBT/claude-cleaner/main/clean-claude.ps1 | iex
+```
 
 ---
 
-## 🛡️ What gets removed:
-1. ~/.claude/ (All tokens, uth.db, .credentials.json, transcripts, snapshots).
-2. ~/.claude.json* (Global configuration and account ID binding).
-3. CLI Node.js data & npm packages (@anthropic-ai/claude-code, %LOCALAPPDATA%\claude-cli-nodejs).
-4. Windows MSIX Packages (Get-AppxPackage *Claude* | Remove-AppxPackage).
-5. Electron & Desktop caches (%APPDATA%\Claude, %APPDATA%\Claude Code, %APPDATA%\Claude-3p).
-6. Browser bindings: HKCU:\Software\*\NativeMessagingHosts\com.anthropic.*.
-7. IDE extension storage & physical packages (VS Code, Cursor, Windsurf).
-8. System credentials (Windows Credential Manager / macOS Keychain).
-9. Temporary session files (%TEMP%\claude*, %TEMP%\anthropic*).
-10. DNS cache flush (ipconfig /flushdns / dscacheutil -flushcache).
+## 🛡️ What gets removed locally:
+1. `~/.claude/` (Local CLI configuration, session history, memory, auth tokens).
+2. `~/.claude.json*` (Global CLI configuration).
+3. CLI Node.js data & global npm package (`@anthropic-ai/claude-code`, local cache).
+4. System credentials:
+   - **macOS:** Claude tokens in macOS Keychain (`Claude Code-credentials`, `Claude Safe Storage`).
+   - **Windows:** Windows Credential Manager entries matching `claude` or `anthropic`.
+5. Desktop application data & caches:
+   - **macOS:** `~/Library/Application Support/Claude`, `~/Library/Caches/com.anthropic.claudefordesktop`, preferences, logs, and `/Applications/Claude.app`.
+   - **Windows:** `%APPDATA%\Claude` (including virtual machine bundles), `%APPDATA%\Claude Code`, and Windows MSIX package.
+6. Browser NativeMessagingHosts manifests (`com.anthropic.*`) in Chrome, Edge, Brave, Chromium.
+7. Official Claude extension global storage and extension packages in VS Code, Cursor, Windsurf, VSCodium (without touching third-party extensions like Cline).
+8. Temporary socket and session dumps.
+
+> **Note:** This utility removes only local files and credentials on your machine. It does not alter your account standing or data stored remotely on Anthropic servers.
